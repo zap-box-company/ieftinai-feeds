@@ -106,6 +106,14 @@ test("2Performant program names become bare shop domains", async () => {
   assert.equal(p.store, "bazarulonline.ro");
 });
 
+test("a shop's placeholder price for products it no longer sells is not a price", () => {
+  const row = { title: "SSD 1TB", aff_code: "https://event.2performant.com/x", campaign_name: "evomag.ro", product_id: "7" };
+  assert.equal(fromTwoPerformant({ ...row, price: "500" }), null);
+  assert.equal(fromTwoPerformant({ ...row, price: "500.00" }), null);
+  assert.equal(fromTwoPerformant({ ...row, price: "499.99" }).price, 499.99);
+  assert.equal(fromTwoPerformant({ ...row, campaign_name: "pni.ro", price: "500" }).price, 500);
+});
+
 test("Profitshare products are inserted before the rest, whatever their EAN", async () => {
   const { plan, COST } = await import("../src/plan.js");
   const mk = (key, gtin, priority) => ({ key, store: key.split(":")[0], title: key, price: 10, oldPrice: null, url: "u", affUrl: "a", image: null, brand: null, category: null, gtin, priority });

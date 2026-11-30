@@ -56,6 +56,10 @@ const pick = (row, ...names) => {
 
 const FOREIGN_SHOP = /\.(gr|bg|hu|it|de|at|pl|cz|sk|fr|es|uk|ie|md|rs)$/;
 
+// A price a shop's feed writes on products it no longer sells. 2026-12-01 (price report #72): evomag.ro
+// sent exactly 500 lei for about 1,400 products (25-28 Nov), whose pages redirect to the category.
+const FEED_PLACEHOLDER = new Map([["evomag.ro", 500]]);
+
 /**
  * 2Performant CSV row -> product. Field names follow the feed's header row; aliases cover the
  * optional fields we enabled (Product URL, GTIN, Brand, Category, Old price, Product ID).
@@ -67,6 +71,7 @@ export function fromTwoPerformant(row) {
   // Program names come as "bazarulonline.ro/ " or "https://www.x.ro": keep the bare domain.
   const store = clean(pick(row, "campaign_name", "merchant program"))?.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/+$/, "");
   if (!affUrl || !title || !price || !store) return null;
+  if (FEED_PLACEHOLDER.get(store) === price) return null;
   // Shops of other countries price in their own currency (flip.gr in euro, zapatos.hu in forint):
   // shown as lei they made an iPhone "1.107,99 lei".
   if (FOREIGN_SHOP.test(store)) return null;
