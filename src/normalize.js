@@ -75,6 +75,10 @@ export function fromTwoPerformant(row) {
   // Shops of other countries price in their own currency (flip.gr in euro, zapatos.hu in forint):
   // shown as lei they made an iPhone "1.107,99 lei".
   if (FOREIGN_SHOP.test(store)) return null;
+  // 2026-11-28: a ".ro" program name can sell from a foreign site (foon.ro -> top4mobile.sk in euro, pcx.ro -> pcx.hu in forint):
+  // the product page's own domain decides too.
+  const pageUrl = clean(pick(row, "product_url", "product url", "url"));
+  try { if (pageUrl && FOREIGN_SHOP.test(new URL(pageUrl).hostname)) return null; } catch { /* not an address: the store name decides */ }
   // Alcohol, tobacco, adult products, weapons: not listed (see restricted.js).
   if (restricted(store, title)) return null;
 
